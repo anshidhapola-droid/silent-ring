@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- These are only referenced by name from Dart, so stop resource shrinking from removing them. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/doorbell_alarm_7s,@drawable/ic_notification" />

@@ -1,0 +1,36 @@
+{
+  "version": "2.0",
+  "routeKey": "POST /ring",
+  "rawPath": "/ring",
+  "rawQueryString": "",
+  "headers": {
+    "content-type": "application/json",
+    "host": "abc123.execute-api.ap-south-1.amazonaws.com",
+    "x-api-key": "<device-key>"
+  },
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "abc123",
+    "authorizer": {
+      "lambda": {
+        "role": "device"
+      }
+    },
+    "domainName": "abc123.execute-api.ap-south-1.amazonaws.com",
+    "domainPrefix": "abc123",
+    "http": {
+      "method": "POST",
+      "path": "/ring",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "203.0.113.10",
+      "userAgent": "test"
+    },
+    "requestId": "req-1",
+    "routeKey": "POST /ring",
+    "stage": "$default",
+    "time": "02/Oct/2026:10:15:03 +0000",
+    "timeEpoch": 1790936103120
+  },
+  "isBase64Encoded": false,
+  "body": "{\"deviceId\": \"esp32-front-door\", \"code\": \"10509090\", \"wifiRssi\": -61, \"uptime\": 123456}"
+}

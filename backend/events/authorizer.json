@@ -1,0 +1,31 @@
+{
+  "version": "2.0",
+  "type": "REQUEST",
+  "routeArn": "arn:aws:execute-api:ap-south-1:123456789012:abc123/$default/POST/ring",
+  "identitySource": [
+    "<device-key>"
+  ],
+  "routeKey": "POST /ring",
+  "rawPath": "/ring",
+  "rawQueryString": "",
+  "headers": {
+    "content-type": "application/json",
+    "x-api-key": "<device-key>"
+  },
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "abc123",
+    "http": {
+      "method": "POST",
+      "path": "/ring",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "203.0.113.10",
+      "userAgent": "ESP32HTTPClient"
+    },
+    "requestId": "req-1",
+    "routeKey": "POST /ring",
+    "stage": "$default",
+    "time": "02/Oct/2026:10:15:03 +0000",
+    "timeEpoch": 1790936103120
+  }
+}

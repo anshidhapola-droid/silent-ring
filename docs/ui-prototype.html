@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silent Ring — Screen design options (interactive)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400;500;700;800&family=Nunito:wght@600;700;800;900&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--zoom:.8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e9ecf1;color:#1b1f24}
+
+/* ---------- review shell ---------- */
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #d5d9e0;padding:10px 16px}
+header h1{font-size:18px;margin:0 0 8px}
+header h1 small{font-weight:400;color:#666;font-size:13px;margin-left:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tab{border:1px solid #c9ced6;background:#f6f7f9;border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer;font-size:14px}
+.tab.on{background:#1b1f24;color:#fff;border-color:#1b1f24}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.controls label{display:flex;align-items:center;gap:6px}
+.btn-ring{background:#e65100;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer}
+.btn-sec{background:#fff;border:1px solid #c9ced6;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+#info{max-width:1560px;margin:14px auto 0;padding:0 16px}
+.info{background:#fff;border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px;font-size:14px}
+.info ul{margin:6px 0 0;padding-left:18px}
+.sw{display:inline-block;width:22px;height:22px;border-radius:6px;border:1px solid #0002;vertical-align:middle;margin-right:3px}
+.tip{grid-column:1/-1;background:#f3f6fb;border-radius:8px;padding:8px 12px;color:#334;font-size:13px}
+#phones{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:18px 16px 30px}
+.pwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.plabel{font-weight:700;font-size:14px;color:#444}
+.plabel .live{color:#e65100}
+.phone{width:360px;height:740px;border:10px solid #111;border-radius:42px;overflow:hidden;position:relative;background:#000;box-shadow:0 10px 30px #0003;zoom:var(--zoom)}
+.pwrap.pulse .phone{outline:4px solid #e65100;outline-offset:4px}
+#mnav{display:none}
+#feedback{max-width:1000px;margin:0 auto 40px;padding:0 16px}
+.fb{background:#fff;border-radius:12px;padding:16px}
+.fb h3{margin:0 0 6px}
+.stars button{font-size:28px;background:none;border:none;cursor:pointer;color:#ccc;padding:0 2px}
+.stars button.on{color:#F9A825}
+.fb textarea{width:100%;min-height:90px;border:1px solid #c9ced6;border-radius:8px;padding:10px;font:inherit;margin:8px 0}
+.fb pre{white-space:pre-wrap;background:#f6f7f9;border-radius:8px;padding:10px;font-size:13px}
+body.mobile header{position:static}
+body.mobile #mnav{display:flex;position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid #ddd}
+body.mobile #mnav button{flex:1;border:none;background:none;padding:12px 4px;font-weight:700;font-size:14px;border-bottom:3px solid transparent}
+body.mobile #mnav button.on{border-color:#e65100;color:#e65100}
+body.mobile .pwrap:not(.cur){display:none}
+body.mobile #phones{padding:10px 0}
+body.mobile .info{grid-template-columns:1fr}
+
+/* ---------- phone basics ---------- */
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)}
+.sb{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font:600 13px Roboto,system-ui,sans-serif;position:relative;z-index:2}
+.body{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-height:0}
+.pad{padding:16px}
+.fit{display:block;width:100%;white-space:nowrap;overflow:hidden;line-height:1.08}
+:where(.phone) button{font-family:inherit;cursor:pointer;color:inherit}
+.grow{flex:1}
+.noflash .flash,.noflash .anim,.noflash .anim::before,.noflash .anim::after,.noflash .flash *,.noflash .anim *{animation:none!important}
+
+/* option tokens */
+.o1{--bg:#fff;--fg:#000;--pri:#FFD600;--onpri:#000;--card:#fff;--line:#000;--ok:#1B5E20;--bad:#B71C1C;--warn:#E65100;--radius:6px;--bw:3px;--font:Roboto,system-ui,sans-serif;--hw:900;--upper:uppercase;--sub:#333}
+.o2{--bg:#FFF8F0;--fg:#1d1b20;--pri:#0D47A1;--onpri:#fff;--card:#fff;--line:#eee2d6;--ok:#00695C;--bad:#C62828;--warn:#D84315;--radius:24px;--bw:1px;--font:Nunito,system-ui,sans-serif;--hw:900;--upper:none;--sub:#5d5a63}
+.o3{--bg:#ECEFF1;--fg:#102027;--pri:#2E7D32;--onpri:#fff;--card:#fff;--line:#B0BEC5;--ok:#2E7D32;--bad:#E65100;--warn:#E65100;--radius:28px;--bw:2px;--font:"Atkinson Hyperlegible",system-ui,sans-serif;--hw:700;--upper:none;--sub:#37474F}
+.o4{--bg:#000;--fg:#EDEDED;--pri:#FFB300;--onpri:#000;--card:#161616;--line:#2c2c2c;--ok:#69F0AE;--bad:#FF5252;--warn:#FFB300;--radius:16px;--bw:1px;--font:Roboto,system-ui,sans-serif;--hw:700;--upper:none;--sub:#B0B0B0}
+.o4.light{--bg:#FAFAFA;--fg:#111;--card:#fff;--line:#d6d6d6;--ok:#1B5E20;--bad:#C62828;--pri:#8D5300;--onpri:#fff;--sub:#555}
+.o5,.mix{--bg:#F5F6FA;--fg:#1a1c2e;--pri:#283593;--onpri:#fff;--card:#fff;--line:#e0e3ee;--ok:#2E7D32;--bad:#C62828;--warn:#B26A00;--radius:16px;--bw:1px;--font:Inter,system-ui,sans-serif;--hw:800;--upper:none;--sub:#5a5f73}
+
+/* shared components */
+.h{font-weight:var(--hw);text-transform:var(--upper);line-height:1.15}
+.sub{color:var(--sub)}
+.card{background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;border-radius:var(--radius);font-weight:800;border:var(--bw) solid transparent;padding:10px 16px}
+.btn.pri{background:var(--pri);color:var(--onpri)}
+.o1 .btn.pri{border-color:#000}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--fg)}
+.input{width:100%;padding:14px 16px;border:var(--bw) solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--fg);font-family:inherit;font-weight:700}
+.o1 .input{border-width:4px}
+.choice{text-align:left;width:100%;background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--radius);padding:16px;display:block;margin-bottom:12px}
+.choice.sel{outline:4px solid var(--pri);outline-offset:-4px}
+.o1 .choice.sel{background:#FFD600;border:5px solid #000;outline:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chk{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:none}
+.chk .t{flex:1;min-width:0}
+.tick{color:var(--ok);font-weight:900;background:none;border:none}
+.fix{background:var(--pri);color:var(--onpri);border-radius:var(--radius);padding:10px 16px;font-weight:800;border:none;min-height:48px}
+.o1 .fix{border:2px solid #000}
+.prog{width:80px;height:80px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.prog span{width:60px;height:60px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800}
+.seg{display:flex;border:var(--bw) solid var(--line);border-radius:var(--radius);overflow:hidden}
+.seg button{flex:1;background:var(--card);border:none;padding:12px 6px;font-weight:700;min-height:52px}
+.seg button.on{background:var(--pri);color:var(--onpri)}
+.sect{font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;margin:20px 2px 8px;font-size:13px}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;flex:none;border:none}
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--pri)}
+.toggle{width:56px;height:32px;border-radius:16px;background:var(--line);position:relative;border:none;flex:none}
+.toggle::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on{background:var(--ok)}
+.toggle.on::after{left:28px}
+.o-head{padding:12px 18px;display:flex;align-items:center;gap:8px;border-bottom:var(--bw) solid var(--line)}
+.gear{background:none;border:none;font-size:26px;min-width:48px;min-height:48px}
+.st-missed{color:var(--bad);font-weight:800}.st-acked{color:var(--ok)}.st-ringing{color:var(--warn);font-weight:800}
+
+/* lock screen, notification, done */
+.lock{flex:1;display:flex;flex-direction:column;align-items:center;padding:36px 16px 22px;text-align:center}
+.lock .clock{font:300 84px/1 Roboto,system-ui,sans-serif}
+.lock .date{font:500 18px Roboto,system-ui,sans-serif;opacity:.9;margin-top:6px}
+.lock .hint{margin-top:auto;font:500 14px system-ui,sans-serif;opacity:.85;background:#0005;padding:10px 14px;border-radius:12px}
+.notif{width:100%;margin-top:28px;background:#fff;color:#111;border-radius:22px;padding:14px 16px;text-align:left;box-shadow:0 6px 18px #0004;font-family:var(--font)}
+.o4:not(.light) .notif{background:#1E1E1E;color:#eee}
+.notif .app{display:flex;align-items:center;gap:8px;font:600 13px system-ui,sans-serif;opacity:.75}
+.notif .acts{display:flex;gap:10px;margin-top:12px}
+.notif .acts button{flex:1;min-height:48px;border-radius:14px;border:none;font-weight:800}
+.notif .acts .a1{background:var(--pri);color:var(--onpri)}
+.notif .acts .a2{background:#0000000f}
+.scr-done{background:var(--ok);color:#fff}
+.o4:not(.light) .scr-done{background:#000;color:var(--ok)}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.done .big{width:150px;height:150px;border-radius:50%;background:#ffffff33;display:grid;place-items:center;font-size:84px}
+.torch{display:flex;align-items:center;gap:8px;justify-content:center;font:600 14px system-ui,sans-serif}
+.torch-dot{width:16px;height:16px;border-radius:50%;background:#FFF59D;border:2px solid #000;box-shadow:0 0 14px 6px #FFF59D;animation:torch 1s steps(1) infinite}
+@keyframes torch{50%{opacity:.15;box-shadow:none}}
+.also{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.also .av{width:30px;height:30px;font-size:14px;border:2px solid #fff}
+
+/* ---------- 1 Beacon ---------- */
+.o1-bar{display:flex;justify-content:space-between;align-items:center;background:#000;color:#FFD600;padding:10px 16px;font-weight:900;letter-spacing:.04em;flex:none}
+.o1-bar button{background:none;border:none;color:#FFD600;font-size:28px;min-width:48px;min-height:48px}
+.o1-band{margin:14px 16px 6px;padding:14px 16px;color:#fff;border:3px solid #000}
+.o1-band.ok{background:#1B5E20}.o1-band.warn{background:#E65100}
+.o1-sec{margin:16px 16px 4px;font-weight:900;letter-spacing:.08em;border-bottom:3px solid #000;padding-bottom:4px}
+.o1-last{padding:4px 16px 8px}
+.o1-row{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:62px;padding:6px 16px;border-bottom:2px solid #000;font-weight:700}
+.o1-alert{background:#000;color:#FFD600;animation:o1f 1s steps(1) infinite}
+@keyframes o1f{0%{background:#000;color:#FFD600}50%{background:#FFD600;color:#000}}
+.o1-ab{justify-content:space-between;padding:18px 22px 28px;text-align:center}
+.o1-btn{background:#fff;color:#000!important;border:5px solid #000;min-height:100px;border-radius:8px;font-weight:900;padding:0 14px}
+
+/* ---------- 2 Calm Care ---------- */
+.o2-top{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 4px 18px;flex:none}
+.o2-status{background:var(--ok);color:#fff;border-radius:24px;padding:18px;display:flex;gap:14px;align-items:center}
+.o2-status.warn{background:#D84315}
+.o2-ring{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 2px 8px #0000000f;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.pill{border-radius:999px;padding:6px 12px;font-weight:800;white-space:nowrap}
+.pill.st-acked{background:#E0F2F1;color:#00695C}.pill.st-missed{background:#FFEBEE;color:#C62828}.pill.st-ringing{background:#FFF3E0;color:#D84315}
+.o2-alert{background:linear-gradient(180deg,#D84315,#BF360C,#D84315);background-size:100% 300%;color:#fff;animation:o2b 2s ease-in-out infinite alternate}
+@keyframes o2b{from{background-position:0 0}to{background-position:0 100%}}
+.o2-ab{padding:22px 22px 30px;justify-content:space-between}
+.ripple{position:relative;width:170px;height:170px;margin:4px auto 0;display:grid;place-items:center;font-size:64px}
+.ripple::before,.ripple::after{content:"";position:absolute;inset:34px;border:4px solid #fff;border-radius:50%;animation:rip 1.8s ease-out infinite}
+.ripple::after{animation-delay:.9s}
+@keyframes rip{from{transform:scale(.8);opacity:1}to{transform:scale(2);opacity:0}}
+.o2-btn{background:#fff;color:#0D47A1!important;border:none;border-radius:32px;min-height:88px;font-weight:900;box-shadow:0 6px 16px #0003;padding:0 18px}
+
+/* ---------- 3 Picture Talk ---------- */
+.o3-top{display:flex;justify-content:flex-end;padding:0 10px;flex:none}
+.o3-hero{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 16px 18px}
+.o3-circle{width:190px;height:190px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:#fff;font-size:84px;box-shadow:0 8px 24px #2E7D3240;position:relative}
+.o3-circle.warn{background:#E65100}
+.o3-circle .badge{position:absolute;right:14px;bottom:14px;width:56px;height:56px;border-radius:50%;background:#fff;color:var(--ok);font-size:36px;display:grid;place-items:center;font-weight:900}
+.o3-row{display:flex;align-items:center;gap:14px;background:#fff;border-radius:24px;margin:0 14px 10px;padding:10px 16px;min-height:76px}
+.o3-alert{background:#E65100;color:#fff;animation:o3e 1s ease-in-out infinite}
+@keyframes o3e{50%{box-shadow:inset 0 0 0 14px #FFD180}}
+.o3-pic{background:#fff;border-radius:36px;width:240px;height:210px;margin:6px auto 0;display:grid;place-items:center;font-size:96px;animation:knock 1s ease-in-out infinite}
+@keyframes knock{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-5deg)}80%{transform:rotate(5deg)}90%{transform:rotate(-3deg)}}
+.o3-btn{background:#2E7D32;color:#fff!important;border:6px solid #fff;border-radius:32px;min-height:110px;font-weight:700;padding:0 18px}
+.legend{display:flex;justify-content:center;gap:18px;color:var(--sub);padding:6px 0 16px}
+.gate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center}
+.holdbtn{width:150px;height:150px;border-radius:50%;border:none;background:#CFD8DC;font-size:70px;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.holdbtn .fill{position:absolute;left:0;bottom:0;width:100%;height:0;background:#2E7D3288;transition:height .2s}
+.holdbtn.holding .fill{height:100%;transition:height 2s linear}
+.holdbtn span:last-child{position:relative}
+
+/* ---------- 4 Night Watch ---------- */
+.o4-top{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 6px 18px;flex:none}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none}
+.dot.pulse{animation:hb 2s ease-in-out infinite}
+@keyframes hb{50%{box-shadow:0 0 0 8px #69F0AE33;opacity:.6}}
+.o4-row{display:flex;align-items:center;gap:10px;padding:16px 4px;border-bottom:1px solid var(--line)}
+.o4-row .tm{color:var(--pri);font-weight:700;white-space:nowrap}
+.o4-row .ln{flex:1;border-bottom:1px dashed var(--line)}
+.chip{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:10px 14px;margin:18px auto;color:var(--sub)}
+.o4-alert{background:#fff;color:#000;animation:o4s 1s steps(1) infinite}
+@keyframes o4s{0%{background:#fff;color:#000}50%{background:#000;color:#fff}}
+.o4-alert.soft{animation-name:o4soft}
+@keyframes o4soft{0%{background:#9E9E9E;color:#000}50%{background:#000;color:#ddd}}
+.o4-btn{background:#FFB300;color:#000!important;border:none;border-radius:16px;min-height:96px;font-weight:900;padding:0 16px}
+
+/* ---------- 5 Family Hub ---------- */
+.o5-bar{background:var(--pri);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:6px 10px 6px 18px;flex:none}
+.o5-bar .gear{color:#fff}
+.house{display:flex;gap:14px;overflow-x:auto;padding:8px 0 6px}
+.mem{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px}
+.mem .av{width:48px;height:48px;font-size:20px}
+.o5-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px}
+.o5-alert{background:#C62828;color:#fff;animation:o5p 1s steps(1) infinite}
+@keyframes o5p{0%{background:#C62828}50%{background:#8E0000}}
+.o5-btn{background:#fff;color:#C62828!important;border:none;border-radius:16px;min-height:96px;font-weight:900;padding:0 16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Silent Ring — screen design options <small>Interactive prototype · opens offline · open on an Android phone in Chrome to feel the vibration</small></h1>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="controls">
+    <button class="btn-ring" data-act="ring">🔔 Ring doorbell</button>
+    <button class="btn-sec" data-act="otherAck" id="otherAckBtn">Other phone sees it</button>
+    <label>View as
+      <select id="viewAs">
+        <option value="alarm">Elder's phone · Full alarm</option>
+        <option value="normal">Family phone · Normal notification</option>
+      </select>
+    </label>
+    <label>System font size <input type="range" id="scale" min="1" max="2" step="0.1" value="1"> <b id="scaleVal">1.0×</b></label>
+    <label><input type="checkbox" id="sound" checked> Sound</label>
+    <label><input type="checkbox" id="flash" checked> Flashing / motion</label>
+    <label class="zoomCtl">Zoom <input type="range" id="zoom" min="0.5" max="1" step="0.05" value="0.8"></label>
+  </div>
+</header>
+<nav id="mnav"></nav>
+<section id="info"></section>
+<main id="phones"></main>
+<section id="feedback"></section>
+
+<script>
+/* ================= data & state ================= */
+const CHECKS = [
+  {k:'notif',    t:'Notifications',             d:'Allow Silent Ring to show alerts'},
+  {k:'fsi',      t:'Full-screen alerts',        d:'Show the alert over the lock screen'},
+  {k:'battery',  t:'Battery: Unrestricted',     d:'Stop Android pausing the app'},
+  {k:'sleeping', t:'Samsung: not a sleeping app', d:'Settings › Battery › Background usage limits'},
+  {k:'dnd',      t:'Do Not Disturb override',   d:'Alert even when DND is on'}
+];
+const HOUSE = [
+  {name:'Grandma', color:'#8E24AA', mode:'alarm',  seen:'now'},
+  {name:'Ravi',    color:'#1E88E5', mode:'normal', seen:'2 min ago'},
+  {name:'Priya',   color:'#43A047', mode:'normal', seen:'1 h ago'}
+];
+const AVCOLORS = ['#8E24AA','#1E88E5','#43A047','#F4511E','#00897B','#5E35B1'];
+const ago = (d,h,m) => { const x = new Date(); x.setDate(x.getDate()-d); x.setHours(h,m,0,0); return x; };
+
+const S = {
+  opt:1, scale:1, sound:true, zoom:.8, mode:'alarm', name:'Grandma', avColor:'#8E24AA',
+  checks:{notif:true, fsi:true, battery:true, sleeping:false, dnd:true},
+  onb:0, active:null, openFull:false, mScreen:'home', o3Unlocked:false,
+  torch:true, strobe:'max', o4light:false,
+  rings:[
+    {at:ago(0,8,2),   status:'acked', ackBy:'Ravi',    ackSecs:12},
+    {at:ago(1,17,40), status:'missed'},
+    {at:ago(1,12,11), status:'acked', ackBy:'Grandma', ackSecs:5},
+    {at:ago(2,9,30),  status:'acked', ackBy:'Grandma', ackSecs:8},
+    {at:ago(3,16,5),  status:'acked', ackBy:'Priya',   ackSecs:20}
+  ]
+};
+const timers = {};
+
+/* ================= helpers ================= */
+const F = n => `font-size:calc(${n}px * var(--s, 1))`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = d => d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+const nowHM = () => fmt(new Date()).replace(/\s?[AP]M/i, '');
+const dateStr = () => new Date().toLocaleDateString([], {weekday:'long', day:'numeric', month:'long'});
+function dayLabel(d){
+  const n = new Date(), a = new Date(n.getFullYear(), n.getMonth(), n.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const diff = Math.round((a - b) / 864e5);
+  return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString([], {weekday:'long'});
+}
+const shortDay = d => { const l = dayLabel(d); return l === 'Today' ? '' : l === 'Yesterday' ? 'Yest.' : l.slice(0,3); };
+const who = r => r.status === 'acked' ? `Seen by ${esc(r.ackBy)}` : r.status === 'missed' ? 'Not seen' : 'Ringing now…';
+const ico = r => r.status === 'acked' ? '✔' : r.status === 'missed' ? '✖' : '🔔';
+const allOk = () => CHECKS.every(c => S.checks[c.k]);
+const missing = () => CHECKS.filter(c => !S.checks[c.k]);
+const household = () => [{name:S.name, color:S.avColor, mode:S.mode, seen:'this phone', me:true}, ...HOUSE.filter(p => p.name !== S.name)];
+const otherName = () => HOUSE.find(p => p.name !== S.name).name;
+const SB = () => `<div class="sb"><span>${nowHM()}</span><span>5G ▂▄▆ 82%</span></div>`;
+const scr = (cls, inner, style='') => `<div class="scr ${cls}" ${style ? `style="${style}"` : ''}>${SB()}${inner}</div>`;
+const torch = () => `<div class="torch"><span class="torch-dot"></span> Flashlight blinking</div>`;
+const also = () => `<div class="also" style="${F(15)}"><span>Also alerted:</span>${household().filter(p => !p.me).map(p => `<span class="av" style="background:${p.color}">${esc(p.name[0])}</span><span>${esc(p.name)}</span>`).join('')}</div>`;
+
+/* ================= shared screens ================= */
+const TXT = {
+  step:n => `Step ${n} of 3`, nameQ:'What should we call you?', modeQ:'How should this phone alert you?',
+  checkQ:'Phone setup', next:'Next', back:'Back', finish:'Finish', fix:'Fix', doneIcon:'🎉',
+  doneT:"You're all set", doneD:'This phone will alert you when the doorbell rings.', openApp:'Open Silent Ring',
+  test:'🔔 Send test alert', you:'You', setup:'Phone setup', thanks:'Thank you',
+  alarm:{i:'📳', t:'Loud alarm', d:'Fills the screen, rings and vibrates'},
+  normal:{i:'🔔', t:'Gentle notification', d:'A normal notification with sound'}
+};
+
+function checklist(o, act){
+  return CHECKS.map(c => `<div class="chk">
+    <span style="${F(24)}">${S.checks[c.k] ? (o.yes || '✅') : (o.no || '⚠️')}</span>
+    <div class="t"><div style="${F(17)};font-weight:800">${c.t}</div><div class="sub" style="${F(13)}">${c.d}</div></div>
+    ${S.checks[c.k]
+      ? `<button class="tick" data-act="${act}" data-arg="${c.k}" title="Tap to simulate this being turned off" style="${F(15)}">Done</button>`
+      : `<button class="fix" data-act="${act}" data-arg="${c.k}" style="${F(16)}">${o.txt.fix}</button>`}
+  </div>`).join('');
+}
+
+function onboarding(o){
+  const T = o.txt, st = S.onb;
+  const dots = `<div class="dots">${[0,1,2,3].map(i => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</div>`;
+  const nav = (nextLabel) => `<div class="row" style="gap:10px"><button class="btn ghost" data-act="onbBack" style="${F(18)};width:40%">${T.back}</button><button class="btn pri" data-act="onbNext" style="${F(20)}">${nextLabel}</button></div>`;
+  let inner;
+  if (st === 0) inner = `
+    <div class="sub" style="${F(15)}">${T.step(1)}</div>
+    <div class="h" style="${F(30)};margin:6px 0 16px">${T.nameQ}</div>
+    ${o.nameExtra ? o.nameExtra() : ''}
+    <input class="input" data-input="name" value="${esc(S.name)}" style="${F(24)}" aria-label="Name">
+    <div class="grow" style="min-height:16px"></div>
+    <button class="btn pri" data-act="onbNext" style="${F(22)}">${T.next}</button>`;
+  else if (st === 1) inner = `
+    <div class="sub" style="${F(15)}">${T.step(2)}</div>
+    <div class="h" style="${F(28)};margin:6px 0 16px">${T.modeQ}</div>
+    ${['alarm','normal'].map(m => { const c = T[m]; return `
+      <button class="choice ${S.mode === m ? 'sel' : ''}" data-act="setMode" data-arg="${m}">
+        <div class="row"><span style="${F(40)}">${c.i}</span>
+          <span class="grow" style="margin-left:8px"><span class="h" style="display:block;${F(22)}">${c.t}</span><span class="sub" style="display:block;${F(15)}">${c.d}</span></span>
+          ${S.mode === m ? `<span class="tick" style="${F(28)}">✔</span>` : ''}</div>
+      </button>`; }).join('')}
+    ${o.modeExtra ? o.modeExtra() : ''}
+    <div class="grow" style="min-height:16px"></div>${nav(T.next)}`;
+  else if (st === 2) { const n = CHECKS.filter(c => S.checks[c.k]).length; inner = `
+    <div class="sub" style="${F(15)}">${T.step(3)}</div>
+    <div class="row" style="margin:6px 0 4px"><div class="h" style="${F(26)}">${T.checkQ}</div><div class="prog" style="--p:${n*20}"><span style="${F(15)}">${n}/5</span></div></div>
+    <div class="sub" style="${F(14)};margin-bottom:4px">Tap ${T.fix} to open each setting (simulated here).</div>
+    ${checklist(o, 'onbCheck')}
+    <div class="grow" style="min-height:14px"></div>${nav(T.finish)}`; }
+  else inner = `
+    <div class="grow"></div>
+    <div style="text-align:center"><div style="${F(84)}">${T.doneIcon}</div>
+      <div class="h" style="${F(32)};margin:10px 0">${T.doneT}</div>
+      <div class="sub" style="${F(18)}">${T.doneD}</div></div>
+    <div class="grow"></div>
+    <button class="btn pri" data-act="mnav" data-arg="home" style="${F(20)}">${T.openApp}</button>
+    <button class="btn ghost" data-act="onbRestart" style="${F(15)};margin-top:10px;min-height:48px">Restart onboarding</button>`;
+  return scr('', `<div class="body pad" style="padding:12px 20px 22px">${o.onbHeader ? o.onbHeader() : ''}${dots}${inner}</div>`);
+}
+
+function settings(o){
+  if (o.gate && !S.o3Unlocked) return scr('', o.gate());
+  const T = o.txt;
+  const parts = {
+    test: `<button class="btn pri" data-act="test" style="${F(20)};margin-top:14px">${T.test}</button>`,
+    you: `<div class="sect">${T.you}</div><div class="card">
+      <div class="sub" style="${F(14)}">Name</div>
+      <input class="input" data-input="name" value="${esc(S.name)}" style="${F(20)};margin:6px 0 12px">
+      <div class="sub" style="${F(14)}">Alert mode</div>
+      <div class="seg" style="margin-top:6px">${['alarm','normal'].map(m => `<button class="${S.mode === m ? 'on' : ''}" data-act="setMode" data-arg="${m}" style="${F(15)}">${m === 'alarm' ? '📢 Full alarm' : '🔔 Normal'}</button>`).join('')}</div></div>`,
+    extra: o.settingsExtra ? o.settingsExtra() : '',
+    house: o.household ? `<div class="sect">Household</div><div class="card">${household().map(p => `
+      <div class="row" style="padding:8px 0"><span class="av" style="background:${p.color}">${esc(p.name[0])}</span>
+      <span class="grow" style="${F(16)};font-weight:700">${esc(p.name)}${p.me ? ' (this phone)' : ''}</span>
+      <span class="sub" style="${F(13)};white-space:nowrap">${p.mode === 'alarm' ? '📢' : '🔔'} ${p.seen}</span></div>`).join('')}</div>` : '',
+    setup: `<div class="sect">${T.setup}</div><div class="card" style="padding:2px 14px">${checklist(o, 'toggleCheck')}</div>`,
+    about: `<div class="sect">About</div><div class="card"><div class="row" style="${F(16)}"><span>Version</span><span class="sub">1.0.0</span></div>
+      <button class="btn ghost" data-act="unregister" style="${F(15)};margin-top:12px;min-height:52px;color:var(--bad);border-color:var(--bad)">Unregister this phone</button></div>`
+  };
+  const order = o.settingsOrder || ['you','extra','house','test','setup','about'];
+  const head = o.settingsHeader ? o.settingsHeader() : `<div class="o-head"><span class="h" style="${F(24)}">Settings</span></div>`;
+  return scr('', `${head}<div class="body pad">${order.map(k => parts[k]).join('')}
+    ${o.gate ? `<button class="btn ghost" data-act="o3lock" style="margin-top:16px;${F(18)}">🔒 Lock settings</button>` : ''}
+    <div style="height:16px;flex:none"></div></div>`);
+}
+
+function lockIdle(o){
+  const last = S.rings[0];
+  const missed = last && last.status === 'missed' ? `<div class="notif"><div class="app">🔔 Silent Ring · ${fmt(last.at)}</div>
+    <div style="font-weight:800;${F(18)};margin-top:4px">Missed doorbell</div><div style="${F(15)}">Nobody saw the ring at ${fmt(last.at)}</div></div>` : '';
+  return scr('', `<div class="lock"><div class="clock">${nowHM()}</div><div class="date">${dateStr()}</div>${missed}
+    <div class="hint">Phone is locked. Press <b>🔔 Ring doorbell</b> at the top to preview the ${S.mode === 'alarm' ? 'full alarm' : 'family notification'}.</div></div>`,
+    `background:${o.lockBg};color:#fff`);
+}
+
+function lockNotif(o, r){
+  const elder = household().find(p => p.mode === 'alarm' && !p.me);
+  const ringing = r.status === 'ringing';
+  const waiting = o.household ? (ringing
+      ? `<div style="${F(15)};margin-top:6px;color:#B26A00;font-weight:700">⏳ Waiting for ${elder ? esc(elder.name) : 'someone'} to see it…</div>`
+      : `<div style="${F(15)};margin-top:6px;color:#2E7D32;font-weight:800">✔ Seen by ${esc(r.ackBy)} (${r.ackSecs} s)</div>`) : '';
+  const acts = ringing ? `<div class="acts"><button class="a1" data-act="ack" style="${F(15)}">I'VE SEEN IT</button><button class="a2" data-act="open" style="${F(15)}">OPEN</button></div>` : '';
+  return scr('', `<div class="lock"><div class="clock">${nowHM()}</div><div class="date">${dateStr()}</div>
+    <div class="notif"><div class="app"><span class="av" style="width:22px;height:22px;font-size:11px;background:var(--pri);color:var(--onpri)">🔔</span> Silent Ring · now</div>
+      <div style="font-weight:800;${F(19)};margin-top:6px">${ringing ? 'Doorbell rang' : `Seen by ${esc(r.ackBy)}`}</div>
+      <div style="${F(15)}">Someone is at the door · ${fmt(r.at)}</div>${waiting}${acts}</div>
+    <div class="hint">Family phone view (Normal mode). Switch “View as” at the top for the full alarm.</div></div>`,
+    `background:${o.lockBg};color:#fff`);
+}
+
+function doneScreen(o, r){
+  const mine = r.ackBy === S.name;
+  return scr('scr-done', `<div class="done"><div class="big">${o.txt.doneIcon === '👍' ? '👍' : '✔'}</div>
+    <div class="fit h" data-size="40">${mine ? T(o,'thanks') : `Seen by ${esc(r.ackBy)}`}</div>
+    <div style="${F(20)}">${mine ? 'The alarm has stopped.<br>Everyone has been told.' : `${esc(r.ackBy)} saw it after ${r.ackSecs} s`}</div>
+    <div style="${F(15)};opacity:.85">Closing in 5 s</div></div>`);
+}
+const T = (o, k) => o.txt[k];
+
+function alertPhone(o){
+  const r = S.active;
+  const full = S.mode === 'alarm' || S.openFull;
+  if (!r) return lockIdle(o);
+  if (r.status === 'ringing') return full ? o.alert(r) : lockNotif(o, r);
+  if (r.status === 'acked') return full ? doneScreen(o, r) : lockNotif(o, r);
+  return lockIdle(o);
+}
+
+/* ================= option 1: Beacon ================= */
+function homeO1(){
+  const last = S.rings[0], m = missing();
+  return scr('', `<div class="o1-bar"><span style="${F(22)}">SILENT RING</span><button data-act="mnav" data-arg="settings" aria-label="Settings">⚙</button></div>
+  <div class="body">
+    ${allOk() ? `<div class="o1-band ok"><div style="${F(26)};font-weight:900">✔ READY</div><div style="${F(17)}">Doorbell alerts are ON</div></div>`
+              : `<div class="o1-band warn"><div style="${F(24)};font-weight:900">⚠ FIX ${m.length} SETTING${m.length > 1 ? 'S' : ''}</div><div style="${F(16)}">${m.map(c => c.t).join(', ')}</div></div>`}
+    <div class="o1-sec" style="${F(15)}">LAST RING</div>
+    ${last ? `<div class="o1-last"><div style="${F(30)};font-weight:900">${dayLabel(last.at)} ${fmt(last.at)}</div>
+      <div class="st-${last.status}" style="${F(22)};font-weight:800">${who(last)} ${ico(last)}</div></div>` : ''}
+    <div class="o1-sec" style="${F(15)}">HISTORY</div>
+    ${S.rings.map(r => `<div class="o1-row" style="${F(19)}"><span>${shortDay(r.at) || 'Today'}&nbsp; ${fmt(r.at)}</span>
+      <span class="st-${r.status}">${ico(r)} ${r.status === 'acked' ? esc(r.ackBy) : r.status === 'missed' ? 'Not seen' : 'Ringing'}</span></div>`).join('')}
+  </div>`);
+}
+function alertO1(r, ext = {}){
+  return scr('o1-alert flash', `<div class="body o1-ab">
+    ${ext.torch && S.torch ? torch() : ''}
+    <div style="${F(44)}">🔔 🔔 🔔</div>
+    <div class="fit" data-size="48" style="font-weight:900">SOMEONE IS AT<br>THE DOOR</div>
+    <div style="${F(24)};font-weight:700">Rang at ${fmt(r.at)}</div>
+    <button class="o1-btn" data-act="ack"><span class="fit" data-size="34">I'VE SEEN IT</span></button>
+    ${ext.avatars ? also() : ''}
+  </div>`);
+}
+
+/* ================= option 2: Calm Care ================= */
+function homeO2(){
+  const h = new Date().getHours(), g = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  return scr('', `<div class="o2-top"><div style="${F(21)};font-weight:900">Good ${g}, ${esc(S.name)} ☀</div><button class="gear" data-act="mnav" data-arg="settings">⚙</button></div>
+  <div class="body pad">
+    <div class="o2-status ${allOk() ? '' : 'warn'}"><span style="${F(34)}">${allOk() ? '🛡' : '⚠'}</span>
+      <div><div style="${F(22)};font-weight:900">${allOk() ? 'All set' : 'Almost ready'}</div>
+      <div style="${F(16)}">${allOk() ? "You'll be alerted when the doorbell rings." : `Please finish: ${missing().map(c => c.t).join(', ')}`}</div></div></div>
+    <div style="${F(20)};font-weight:900;margin:20px 4px 10px">Recent visitors</div>
+    ${S.rings.map(r => `<div class="o2-ring"><div><div style="${F(20)};font-weight:800">🔔 ${fmt(r.at)}</div><div class="sub" style="${F(14)}">${dayLabel(r.at)}</div></div>
+      <span class="pill st-${r.status}" style="${F(15)}">${r.status === 'acked' ? '✓ ' + esc(r.ackBy) : r.status === 'missed' ? 'Not seen' : 'Ringing…'}</span></div>`).join('')}
+  </div>`);
+}
+function alertO2(r){
+  return scr('o2-alert anim', `<div class="body o2-ab">
+    <div class="ripple anim">🔔</div>
+    <div class="fit" data-size="48" style="font-weight:900">Someone is at<br>the door</div>
+    <div style="${F(22)};opacity:.92">${fmt(r.at)} · just now</div>
+    <button class="o2-btn" data-act="ack"><span class="fit" data-size="32">✓ I've seen it</span></button>
+  </div>`);
+}
+
+/* ================= option 3: Picture Talk ================= */
+function homeO3(){
+  return scr('', `<div class="o3-top"><button class="gear" data-act="mnav" data-arg="settings" style="font-size:22px;opacity:.45" aria-label="Settings">⚙</button></div>
+  <div class="body">
+    <div class="o3-hero"><div class="o3-circle ${allOk() ? '' : 'warn'}">${allOk() ? '🔔<span class="badge">✔</span>' : '⚠️'}</div>
+      <div style="${F(28)};font-weight:700;text-align:center">${allOk() ? 'Bell is working' : 'Needs setup — ask family'}</div></div>
+    ${S.rings.slice(0,5).map(r => `<div class="o3-row"><span style="${F(36)}">🚪</span>
+      <span class="grow" style="${F(24)};font-weight:700">${shortDay(r.at)} ${fmt(r.at)}</span>
+      <span style="${F(38)}">${r.status === 'acked' ? '👍' : r.status === 'ringing' ? '🔔' : '❔'}</span></div>`).join('')}
+    <div class="legend" style="${F(16)}"><span>👍 seen</span><span>❔ not seen</span></div>
+  </div>`);
+}
+function alertO3(r){
+  return scr('o3-alert anim', `<div class="body" style="padding:20px 22px 28px;justify-content:space-between;text-align:center">
+    <div class="o3-pic anim">🚪🧍</div>
+    <div class="fit" data-size="72" style="font-weight:700">DOOR!</div>
+    <button class="o3-btn" data-act="ack"><span class="fit" data-size="40">👍 OK</span></button>
+  </div>`);
+}
+
+/* ================= option 4: Night Watch ================= */
+function homeO4(){
+  return scr('', `<div class="o4-top"><span style="${F(20)};font-weight:700;display:flex;align-items:center;gap:8px"><span class="dot"></span> Silent Ring</span><button class="gear" data-act="mnav" data-arg="settings">⚙</button></div>
+  <div class="body pad">
+    <div class="card"><div style="${F(22)};font-weight:700;display:flex;align-items:center;gap:10px"><span class="dot pulse anim" style="${allOk() ? '' : 'background:var(--bad)'}"></span>${allOk() ? 'LISTENING' : 'CHECK SETTINGS'}</div>
+      <div class="sub" style="${F(15)};margin-top:4px">${allOk() ? 'Last check: just now' : missing().map(c => c.t).join(', ')}</div></div>
+    <div style="margin-top:8px">${S.rings.map(r => `<div class="o4-row" style="${F(18)}"><span class="tm">${shortDay(r.at)} ${fmt(r.at)}</span><span class="ln"></span>
+      <span style="color:${r.status === 'acked' ? 'var(--ok)' : r.status === 'missed' ? 'var(--bad)' : 'var(--pri)'};font-weight:700;white-space:nowrap">${r.status === 'acked' ? '✔ ' + esc(r.ackBy) : r.status === 'missed' ? '✖ missed' : '🔔 now'}</span></div>`).join('')}</div>
+    <div class="chip" style="${F(15)}">Night mode: flashlight ${S.torch ? '✔' : '✖'}</div>
+  </div>`);
+}
+function alertO4(r){
+  return scr(`o4-alert flash ${S.strobe === 'soft' ? 'soft' : ''}`, `<div class="body" style="padding:20px 22px 26px;justify-content:space-between;text-align:center">
+    ${S.torch ? torch() : '<div></div>'}
+    <div style="${F(56)}">🔔</div>
+    <div class="fit" data-size="48" style="font-weight:900">SOMEONE IS<br>AT THE DOOR</div>
+    <div style="${F(24)};font-weight:700">${fmt(r.at)}</div>
+    <button class="o4-btn" data-act="ack"><span class="fit" data-size="32">▶▶ I'VE SEEN IT</span></button>
+  </div>`);
+}
+const torchCard = () => `<div class="card row" style="margin-top:10px"><div><div style="${F(17)};font-weight:700">💡 Flashlight alert</div><div class="sub" style="${F(13)}">Blink the camera light too</div></div><button class="toggle ${S.torch ? 'on' : ''}" data-act="torch" aria-label="Flashlight"></button></div>`;
+
+/* ================= option 5: Family Hub ================= */
+function homeO5(){
+  const hh = household(), wk = S.rings.filter(r => Date.now() - r.at < 7*864e5);
+  let groups = '', cur = '';
+  for (const r of S.rings){
+    const d = dayLabel(r.at);
+    if (d !== cur){ cur = d; groups += `<div style="${F(15)};font-weight:800;margin:14px 2px 8px">${d}</div>`; }
+    const [txt, col] = r.status === 'acked' ? [`✔ Seen by ${esc(r.ackBy)} · ${r.ackSecs} s`, 'var(--ok)']
+                     : r.status === 'missed' ? ['⚠ Not seen', 'var(--warn)'] : ['🔔 Ringing — waiting…', 'var(--bad)'];
+    groups += `<div class="o5-card"><div style="${F(19)};font-weight:800">${fmt(r.at)}</div><div style="${F(16)};font-weight:700;color:${col}">${txt}</div></div>`;
+  }
+  return scr('', `<div class="o5-bar"><span style="${F(22)};font-weight:800">Our Home</span><button class="gear" data-act="mnav" data-arg="settings">⚙</button></div>
+  <div class="body pad">
+    ${allOk() ? '' : `<div class="o5-card" style="border-color:#F9A825;background:#FFF8E1"><b style="${F(15)}">⚠ Finish setup:</b> <span style="${F(14)}">${missing().map(c => c.t).join(', ')}</span></div>`}
+    <div class="sub" style="${F(14)};font-weight:700">Household (${hh.length} phones)</div>
+    <div class="house">${hh.map(p => `<div class="mem"><span class="av" style="background:${p.color}">${esc(p.name[0])}</span><span style="${F(13)};font-weight:700">${esc(p.name)}</span><span style="${F(14)}">${p.mode === 'alarm' ? '📢' : '🔔'}</span></div>`).join('')}</div>
+    ${groups}
+    <div class="sub" style="${F(14)};text-align:center;margin:10px 0 4px">This week: ${wk.length} rings · ${wk.filter(r => r.status === 'acked').length} seen</div>
+  </div>`);
+}
+function alertO5(r){
+  return scr('o5-alert flash', `<div class="body" style="padding:22px 22px 24px;justify-content:space-between;text-align:center">
+    <div style="${F(56)}">🔔</div>
+    <div class="fit" data-size="48" style="font-weight:800">SOMEONE IS<br>AT THE DOOR</div>
+    <div style="${F(24)};font-weight:700">${fmt(r.at)}</div>
+    <button class="o5-btn" data-act="ack"><span class="fit" data-size="32">I'VE SEEN IT</span></button>
+    ${also()}
+  </div>`);
+}
+const o5txt = {
+  nameQ:'Your name', modeQ:'Who are you in the household?', doneT:'Welcome to Our Home',
+  alarm:{i:'📢', t:"I can't hear the bell", d:'This phone gets the full-screen alarm'},
+  normal:{i:'🔔', t:"I'm family", d:'This phone gets a normal notification'}
+};
+const o5name = () => `<div class="sub" style="${F(14)};margin-bottom:8px">Pick your colour</div>
+  <div class="row" style="justify-content:flex-start;gap:10px;margin-bottom:14px;flex-wrap:wrap">${AVCOLORS.map(c => `<button class="av" data-act="avColor" data-arg="${c}" style="background:${c};width:44px;height:44px;${S.avColor === c ? 'box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--fg)' : ''}">${esc(S.name[0] || '?')}</button>`).join('')}</div>`;
+const o5bar = () => `<div class="o5-bar" style="min-height:60px"><span style="${F(22)};font-weight:800">Settings</span></div>`;
+
+/* ================= options ================= */
+const OPTS = [
+  { id:'o1', cls:'o1', name:'1 · Beacon', lockBg:'#263238', home:homeO1, alert:alertO1,
+    txt:{...TXT, step:n => `STEP ${n} OF 3`, nameQ:'WHAT IS YOUR NAME?', modeQ:'HOW LOUD SHOULD ALERTS BE?', checkQ:'PHONE SETUP',
+      next:'NEXT ▶', back:'◀ BACK', finish:'FINISH ▶', fix:'FIX', doneIcon:'✔', doneT:'ALL SET', test:'🔔 SEND TEST ALERT', thanks:'THANK YOU',
+      alarm:{i:'📢', t:'LOUD ALARM', d:'Full screen, flashing, sound and vibration'}, normal:{i:'🔔', t:'NORMAL', d:'A regular notification'}},
+    settingsHeader:() => `<div class="o1-bar" style="min-height:60px"><span style="${F(22)}">SETTINGS</span></div>`,
+    settingsOrder:['test','you','setup','about'],
+    idea:'Hazard-sign look that is impossible to miss. Yellow on black is the most visible colour pair. Text-led.',
+    palette:['#FFD600','#000000','#FFFFFF','#1B5E20'], font:'Roboto Black / Medium', motion:'Yellow ↔ black swap every 500 ms',
+    pros:['Most visible option','Works on any phone','Simplest to build'], cons:['Can feel harsh','Very bright at night'] },
+
+  { id:'o2', cls:'o2', name:'2 · Calm Care ✔ chosen', lockBg:'linear-gradient(#5C6BC0,#283593)', home:homeO2, alert:alertO2,
+    txt:{...TXT},
+    settingsHeader:() => `<div class="o2-top" style="min-height:60px"><span style="${F(24)};font-weight:900">Settings</span></div>`,
+    idea:'Warm and reassuring rather than alarming. Soft colours and a ripple animation instead of hard flashing, with a modern Material 3 feel.',
+    palette:['#0D47A1','#D84315','#BF360C','#FFF8F0','#00695C'], font:'Nunito (rounded)', motion:'Ripple rings + breathing deep-orange gradient (2 s)',
+    pros:['Pleasant to live with','Polished and modern','Family will like it'], cons:['Less stark than Beacon','White on coral needs bold, large text'] },
+
+  { id:'o3', cls:'o3', name:'3 · Picture Talk', lockBg:'#37474F', home:homeO3, alert:alertO3,
+    txt:{...TXT, nameQ:'Who uses this phone?', modeQ:'Loud or quiet?', checkQ:'Phone check', doneIcon:'👍', doneT:'Ready!',
+      alarm:{i:'📢', t:'LOUD', d:'Big picture, sound, shaking'}, normal:{i:'🔔', t:'QUIET', d:'Small notification'}},
+    yes:'✅', no:'❌',
+    onbHeader:() => `<div class="sub" style="${F(14)};text-align:center;margin-bottom:6px">👪 Family setup</div>`,
+    nameExtra:() => [['👵','Grandma'],['👴','Grandpa'],['🧑','Family']].map(([e,n]) => `<button class="choice ${S.name === n ? 'sel' : ''}" data-act="setName" data-arg="${n}" style="display:flex;align-items:center;gap:14px;margin-bottom:10px;padding:10px 16px"><span style="${F(38)}">${e}</span><span class="h" style="${F(24)}">${n}</span></button>`).join('') + `<div class="sub" style="${F(14)};margin:4px 0 6px">…or type a name</div>`,
+    gate:() => `<div class="gate"><div style="${F(22)};font-weight:700">Settings are locked</div>
+      <button class="holdbtn" data-hold="o3" aria-label="Hold to unlock"><span class="fill"></span><span>⚙</span></button>
+      <div class="sub" style="${F(18)}">Family: press and hold the gear for 2 seconds</div></div>`,
+    idea:'Understandable without reading. One giant picture per state. Colour always means the same thing: orange = someone at the door, green = seen / all good.',
+    palette:['#E65100','#2E7D32','#455A64','#ECEFF1'], font:'Atkinson Hyperlegible', motion:'Door picture knocks, screen edge pulses',
+    pros:['Most accessible','Good for low vision or memory problems','Settings locked behind a 2 s hold'], cons:['Needs custom artwork (emoji are placeholders)','Family may want more detail'] },
+
+  { id:'o4', cls:'o4', name:'4 · Night Watch', lockBg:'#000', home:homeO4, alert:alertO4,
+    txt:{...TXT, alarm:{i:'📳', t:'Loud alarm', d:'Strobe screen, sound and vibration'}},
+    modeExtra:torchCard,
+    settingsHeader:() => `<div class="o4-top" style="min-height:60px"><span style="${F(22)};font-weight:700">Settings</span></div>`,
+    settingsExtra:() => `<div class="sect">Night alert</div>${torchCard()}
+      <div class="card" style="margin-top:10px"><div style="${F(16)};font-weight:700;margin-bottom:8px">Strobe brightness</div>
+        <div class="seg">${[['soft','Soft'],['max','Max']].map(([v,l]) => `<button class="${S.strobe === v ? 'on' : ''}" data-act="strobe" data-arg="${v}" style="${F(15)}">${l}</button>`).join('')}</div></div>
+      <div class="card" style="margin-top:10px"><div style="${F(16)};font-weight:700;margin-bottom:8px">App theme</div>
+        <div class="seg">${[['dark','🌙 Dark'],['light','☀ Light']].map(([v,l]) => `<button class="${(S.o4light ? 'light' : 'dark') === v ? 'on' : ''}" data-act="theme" data-arg="${v}" style="${F(15)}">${l}</button>`).join('')}</div></div>`,
+    idea:'Dark by default: no glare at night and better battery on AMOLED. The alert is a full-screen white strobe plus the camera flashlight.',
+    palette:['#000000','#121212','#FFB300','#69F0AE','#FF5252'], font:'Roboto Medium', motion:'White ↔ black strobe every 500 ms + flashlight blink',
+    pros:['Best at night','Flashlight as a backup alert','Soft strobe option'], cons:['Strobe is intense','Dark UI is harder for some older eyes (light theme toggle in Settings)'] },
+
+  { id:'o5', cls:'o5', name:'5 · Family Hub', lockBg:'linear-gradient(160deg,#1a237e,#4a148c)', home:homeO5, alert:alertO5, household:true,
+    txt:{...TXT, ...o5txt}, nameExtra:o5name, settingsHeader:o5bar,
+    idea:'A simple, strong alert for the elder. Home is a shared household view of who saw each ring and how fast.',
+    palette:['#283593','#C62828','#2E7D32','#F9A825'], font:'Inter', motion:'Red ↔ dark red pulse every 500 ms',
+    pros:['Peace of mind for family','Shows response times','Makes full use of acknowledge + history'], cons:['Denser home screen','Needs a GET /devices endpoint (names and modes only)'] },
+
+  { id:'mix', cls:'mix', name:'★ Recommended mix', lockBg:'linear-gradient(160deg,#1a237e,#4a148c)', home:homeO5,
+    alert:r => alertO1(r, {torch:true, avatars:true}), household:true,
+    txt:{...TXT, ...o5txt}, nameExtra:o5name, settingsHeader:o5bar,
+    settingsExtra:() => `<div class="sect">Extra alert</div>${torchCard()}`,
+    idea:'Beacon alert (most visible) + flashlight blink from Night Watch + Family Hub home, onboarding and settings.',
+    palette:['#FFD600','#000000','#283593','#2E7D32'], font:'Roboto Black (alert) + Inter', motion:'Yellow ↔ black every 500 ms + flashlight blink',
+    pros:['Strongest alert for the elder','Best family view','Flashlight backup at night'], cons:['Needs a GET /devices endpoint','Two visual styles to keep consistent'] }
+];
+
+/* ================= sound & vibration ================= */
+let ac;
+function tone(f, t0, d){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + d + 0.05);
+}
+function ding(){ if (!ac) return; const t = ac.currentTime; tone(988, t, 0.6); tone(784, t + 0.5, 0.9); }
+function startFx(){
+  if (S.sound){
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); ding(); } catch(e) {}
+    if (S.mode === 'alarm') timers.snd = setInterval(ding, 1800);
+  }
+  if (S.mode === 'alarm' && navigator.vibrate){
+    const p = [1000,500,1000,500,1000];
+    navigator.vibrate(p); timers.vib = setInterval(() => navigator.vibrate(p), 4500);
+  }
+}
+function stopFx(){ clearInterval(timers.snd); clearInterval(timers.vib); if (navigator.vibrate) navigator.vibrate(0); }
+
+/* ================= ring flow ================= */
+function startRing(){
+  if (S.active && S.active.status === 'ringing') return;
+  clearTimeout(timers.done); clearTimeout(timers.miss);
+  const r = {at:new Date(), status:'ringing'};
+  S.rings.unshift(r); S.active = r; S.openFull = false;
+  if (document.body.classList.contains('mobile')) S.mScreen = 'alert';
+  startFx(); render();
+  timers.miss = setTimeout(() => { if (r.status === 'ringing'){ r.status = 'missed'; stopFx(); S.active = null; render(); } }, 60000);
+}
+function ackBy(name){
+  const r = S.active;
+  if (!r || r.status !== 'ringing') return;
+  r.status = 'acked'; r.ackBy = name; r.ackSecs = Math.max(1, Math.round((Date.now() - r.at) / 1000));
+  stopFx(); clearTimeout(timers.miss); render();
+  timers.done = setTimeout(() => { if (S.active === r){ S.active = null; S.openFull = false; render(); } }, 5000);
+}
+
+/* ================= actions ================= */
+const A = {
+  setOpt: i => { S.opt = +i; S.o3Unlocked = false; renderFeedback(); render(); },
+  ring: startRing, test: startRing,
+  otherAck: () => ackBy(otherName()),
+  ack: () => ackBy(S.name),
+  open: () => { S.openFull = true; render(); },
+  onbNext: () => { S.onb = Math.min(3, S.onb + 1); render(); },
+  onbBack: () => { S.onb = Math.max(0, S.onb - 1); render(); },
+  onbRestart: () => { S.onb = 0; render(); },
+  setMode: m => { S.mode = m; document.getElementById('viewAs').value = m; render(); },
+  setName: n => { S.name = n; render(); },
+  avColor: c => { S.avColor = c; render(); },
+  onbCheck: k => { S.checks[k] = !S.checks[k]; render(); },
+  toggleCheck: k => { S.checks[k] = !S.checks[k]; render(); },
+  unregister: () => { S.onb = 0; S.mScreen = 'onboarding'; render(); A.mnav('onboarding'); },
+  o3lock: () => { S.o3Unlocked = false; render(); },
+  torch: () => { S.torch = !S.torch; render(); },
+  strobe: v => { S.strobe = v; render(); },
+  theme: v => { S.o4light = v === 'light'; render(); },
+  mnav: s => {
+    S.mScreen = s; render();
+    if (document.body.classList.contains('mobile')) return;
+    const el = document.querySelector(`.pwrap[data-screen="${s}"]`);
+    if (el){ el.classList.add('pulse'); el.scrollIntoView({behavior:'smooth', block:'nearest', inline:'nearest'}); setTimeout(() => el.classList.remove('pulse'), 900); }
+  },
+  rate: n => { const fb = loadFb(), id = OPTS[S.opt].id; fb[id] = {...(fb[id] || {notes:''}), stars:+n}; saveFb(fb); renderFeedback(); },
+  copyFb: () => {
+    const fb = loadFb();
+    const text = 'Silent Ring — UI review\n\n' + OPTS.map(o => { const f = fb[o.id] || {}; const s = f.stars || 0;
+      return `${o.name}: ${'★'.repeat(s)}${'☆'.repeat(5 - s)}\n${f.notes || '(no notes)'}`; }).join('\n\n');
+    const out = document.getElementById('fbOut'), msg = document.getElementById('fbMsg');
+    out.hidden = false; out.textContent = text;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+      .then(() => msg.textContent = '✔ Copied — paste it back into the chat.')
+      .catch(() => msg.textContent = 'Copy the text below and paste it back into the chat.');
+  }
+};
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a && A[a.dataset.act]) A[a.dataset.act](a.dataset.arg, a);
+});
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-input="name"]')){ S.name = e.target.value.trim() || 'Grandma'; render(); }
+});
+let holdT;
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-hold]');
+  if (!b) return;
+  e.preventDefault(); b.classList.add('holding');
+  holdT = setTimeout(() => { S.o3Unlocked = true; render(); }, 2000);
+  const end = () => { clearTimeout(holdT); b.classList.remove('holding'); };
+  b.addEventListener('pointerup', end, {once:true});
+  b.addEventListener('pointerleave', end, {once:true});
+  b.addEventListener('pointercancel', end, {once:true});
+});
+
+/* ================= controls ================= */
+const $ = id => document.getElementById(id);
+$('viewAs').addEventListener('change', e => A.setMode(e.target.value));
+$('scale').addEventListener('input', e => { S.scale = +e.target.value; $('scaleVal').textContent = S.scale.toFixed(1) + '×'; $('phones').style.setProperty('--s', S.scale); fitAll(); });
+$('sound').addEventListener('change', e => { S.sound = e.target.checked; if (!S.sound) clearInterval(timers.snd); });
+$('flash').addEventListener('change', e => $('phones').classList.toggle('noflash', !e.target.checked));
+$('zoom').addEventListener('input', e => { S.zoom = +e.target.value; layout(); });
+
+function layout(){
+  const m = innerWidth < 760;
+  document.body.classList.toggle('mobile', m);
+  document.documentElement.style.setProperty('--zoom', m ? Math.min(1, (innerWidth - 16) / 380) : S.zoom);
+}
+addEventListener('resize', () => { layout(); render(); });
+
+/* ================= fit text (FittedBox) ================= */
+function fitAll(){
+  document.querySelectorAll('#phones .fit').forEach(el => {
+    let s = parseFloat(el.dataset.size) * S.scale;
+    el.style.fontSize = s + 'px';
+    while (el.scrollWidth > el.clientWidth + 1 && s > 10){ s -= 1; el.style.fontSize = s + 'px'; }
+  });
+}
+
+/* ================= feedback ================= */
+const loadFb = () => { try { return JSON.parse(localStorage.getItem('silentring-ui-review') || '{}'); } catch(e) { return {}; } };
+const saveFb = fb => { try { localStorage.setItem('silentring-ui-review', JSON.stringify(fb)); } catch(e) {} };
+function renderFeedback(){
+  const o = OPTS[S.opt], f = loadFb()[o.id] || {stars:0, notes:''};
+  $('feedback').innerHTML = `<div class="fb"><h3>Your review — ${o.name}</h3>
+    <div class="stars">${[1,2,3,4,5].map(n => `<button data-act="rate" data-arg="${n}" class="${n <= (f.stars || 0) ? 'on' : ''}" aria-label="${n} stars">★</button>`).join('')}</div>
+    <textarea id="fbNotes" placeholder="What do you like? What should change? (saved automatically in this browser)">${esc(f.notes || '')}</textarea>
+    <div style="display:flex;gap:12px;align-items:center"><button class="btn-sec" data-act="copyFb">📋 Copy all reviews</button><span id="fbMsg" style="color:#2E7D32"></span></div>
+    <pre id="fbOut" hidden></pre></div>`;
+  $('fbNotes').addEventListener('input', e => { const fb = loadFb(); fb[o.id] = {...(fb[o.id] || {stars:0}), notes:e.target.value}; saveFb(fb); });
+}
+
+/* ================= render ================= */
+function render(){
+  const o = OPTS[S.opt];
+  $('tabs').innerHTML = OPTS.map((x, i) => `<button class="tab ${i === S.opt ? 'on' : ''}" data-act="setOpt" data-arg="${i}">${x.name}</button>`).join('');
+  $('otherAckBtn').textContent = `${otherName()} sees it (other phone)`;
+  $('info').innerHTML = `<div class="info">
+    <div><div style="font-size:20px;font-weight:800">${o.name}</div><div style="color:#555;margin:4px 0 10px">${o.idea}</div>
+      <div>${o.palette.map(c => `<span class="sw" style="background:${c}" title="${c}"></span>`).join('')} <span style="color:#666;font-size:12px">${o.palette.join(' · ')}</span></div>
+      <div style="margin-top:8px;font-size:13px;color:#555"><b>Font:</b> ${o.font} · <b>Alert motion:</b> ${o.motion}</div></div>
+    <div><b>Strengths</b><ul>${o.pros.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    <div><b>Watch out</b><ul>${o.cons.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    <div class="tip"><b>Try:</b> press <b>🔔 Ring doorbell</b>, then tap <b>I'VE SEEN IT</b> on the Alert phone · switch <b>View as</b> to Family · drag <b>System font size</b> to 2× · tap ⚙ / Fix / Done buttons · walk through Onboarding. Every option meets the same rules: 48-size auto-fitting alert text, a ≥72 dp button, flashing no faster than once per 500 ms.</div>
+  </div>`;
+  const r = S.active, live = r && r.status === 'ringing' ? ' <span class="live">● ringing</span>' : '';
+  const screens = [
+    ['onboarding', '1 · Onboarding', onboarding(o)],
+    ['home', '2 · Home', o.home(o)],
+    ['alert', '3 · Alert / lock screen' + live, alertPhone(o)],
+    ['settings', '4 · Settings', settings(o)]
+  ];
+  $('phones').innerHTML = screens.map(([k, l, h]) => `<div class="pwrap ${S.mScreen === k ? 'cur' : ''}" data-screen="${k}"><div class="plabel">${l}</div>
+    <div class="phone ${o.cls}${o.id === 'o4' && S.o4light ? ' light' : ''}">${h}</div></div>`).join('');
+  $('mnav').innerHTML = [['onboarding','Onboarding'],['home','Home'],['alert','Alert'],['settings','Settings']]
+    .map(([k, l]) => `<button class="${S.mScreen === k ? 'on' : ''}" data-act="mnav" data-arg="${k}">${l}${k === 'alert' && live ? ' ●' : ''}</button>`).join('');
+  fitAll();
+}
+
+layout();
+$('phones').style.setProperty('--s', 1);
+renderFeedback();
+render();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+setInterval(() => { if (!S.active && !document.activeElement.matches('#phones input')) render(); }, 60000);
+</script>
+</body>
+</html>

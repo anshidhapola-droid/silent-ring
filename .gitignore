@@ -1,0 +1,73 @@
+# Secrets — never commit
+app/lib/app_secrets.dart
+firmware/include/config.h
+firmware/src/config.h
+# Scratch notes holding API keys, AWS account id and invoke URL
+commands.txt
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+*.tfstate
+*.tfstate.*
+.terraform/
+samconfig.toml
+cdk.context.json
+cdk.out/
+.aws-sam/
+secrets/
+*secret*.json
+*credentials*
+key.properties
+local.properties
+# Claude Code local settings
+.claude/settings.local.json
+
+# Firmware
+.pio/
+**/.pio/
+.pio
+.vscode/.browse.c_cpp.db*
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/ipch
+
+# Backend
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+backend/build/
+backend/dist/
+
+# App
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+app/build/
+app/android/.gradle/
+app/android/local.properties
+app/android/key.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+
+# General
+build/
+.DS_Store
+Thumbs.db
+*.log
+
+# Presentation material
+presentation/
