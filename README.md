@@ -100,3 +100,6 @@ Build the release APK with `scripts/build-apk.ps1`.
 Record the result in [docs/rf-capture.md](docs/rf-capture.md).
 
 Key rotation, code updates and troubleshooting for the backend are at the end of [docs/aws-setup.md](docs/aws-setup.md).
+
+
+This project was built using Claude Code with Opus 5.5 on Amazon Bedrock.
